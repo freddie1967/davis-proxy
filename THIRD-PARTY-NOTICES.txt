@@ -23,14 +23,20 @@ licenses/jSerialComm/ (in the shaded JAR, META-INF/davis-proxy/licenses/jSerialC
 Providing both alternatives preserves the upstream notices and does not
 impose LGPL obligations on the Apache-licensed use.
 
-JUnit Jupiter 5.11.4
+JUnit Jupiter 6.1.3
 -------------------
 Eclipse Public License 2.0 (EPL-2.0).
-https://junit.org/junit5/
-https://www.eclipse.org/legal/epl-2.0/
-Used only as a Maven test dependency, not included in the application
-JAR or the application runtime bundle. Maven and its build plugins
-also run only at build time and are not shipped as application code.
+Maven coordinates: org.junit.jupiter:junit-jupiter:6.1.3
+Project: https://junit.org/
+Source: https://github.com/junit-team/junit-framework
+Published licence metadata:
+https://central.sonatype.com/artifact/org.junit.jupiter/junit-jupiter/6.1.3
+Licence: https://www.eclipse.org/legal/epl-2.0/
+
+Used only as a Maven test dependency (scope: test). JUnit and its
+transitive test dependencies are not included in the application JAR
+or the application runtime bundle. Maven and its build plugins also
+run only at build time and are not shipped as application code.
 
 Optional OpenJDK runtime
 ------------------------
