@@ -1,0 +1,64 @@
+Davis Weather Proxy — third-party notices
+=======================================
+
+These notices accompany the project's GPL-3.0-only licence. They do not
+relicense any third-party component.
+
+jSerialComm 2.11.4
+------------------
+Copyright (C) 2012-2022 Fazecast, Inc. (as stated in the upstream NOTICE).
+Maven coordinates: com.fazecast:jSerialComm:2.11.4
+Project: https://github.com/Fazecast/jSerialComm
+Release and source: https://github.com/Fazecast/jSerialComm/tree/v2.11.4
+
+The upstream library is dual-licensed under Apache License 2.0 or
+GNU Lesser General Public License version 3 or later. For this
+distribution we exercise the Apache-2.0 option. This library, including
+its native serial-port libraries, is included in the shaded executable
+JAR; its source code has not been modified by this project.
+
+Copies of the upstream Apache licence, GNU GPL and LGPL licence texts,
+NOTICE and AUTHORS.md from tag v2.11.4 are preserved in
+licenses/jSerialComm/ (in the shaded JAR, META-INF/davis-proxy/licenses/jSerialComm/).
+Providing both alternatives preserves the upstream notices and does not
+impose LGPL obligations on the Apache-licensed use.
+
+JUnit Jupiter 5.11.4
+-------------------
+Eclipse Public License 2.0 (EPL-2.0).
+https://junit.org/junit5/
+https://www.eclipse.org/legal/epl-2.0/
+Used only as a Maven test dependency, not included in the application
+JAR or the application runtime bundle. Maven and its build plugins
+also run only at build time and are not shipped as application code.
+
+Optional OpenJDK runtime
+------------------------
+The ordinary shaded JAR does not include Java. The bundled-runtime
+Maven profile creates an app image with the OpenJDK runtime from
+the JDK used to build it. Its GPLv2 with Classpath Exception and other
+applicable third-party licence and notice files remain in the runtime's
+legal directory. The runtime and launcher are not relicensed under the
+proxy's GPLv3. Keep the complete legal directory with the image.
+
+The exact JDK distribution and build used are recorded in
+BUILD-JDK-INFO.txt and BUILD-JDK-RELEASE.txt beside the generated
+application image. Public binary redistribution also requires provision
+of the matching corresponding source. See RELEASING.md before release.
+The ordinary Maven build does not fetch or provide OpenJDK corresponding
+source archives. The GitHub release workflow stages corresponding vendor
+source, build scripts and provenance for manual review before publication.
+
+Acknowledgements and interoperability references
+------------------------------------------------
+Davis Instruments, Vantage Pro, Pro2 and Vue Serial Communication
+Reference Manual, revision 2.6.1, 29 March 2013.
+CumulusMX (originally written by Steve Loft and maintained by the
+CumulusMX contributors): https://github.com/cumulusmx/CumulusMX
+Upstream CumulusMX is GPLv3. The proxy implements the published Davis
+wire protocol; CumulusMX behaviour informed its interoperability
+requirements. No CumulusMX binary or C# source files are distributed here.
+
+Davis and the names of its weather-station products are used solely
+to identify compatible equipment. This is an independent project,
+not an official product of or endorsed by Davis Instruments or Fazecast.

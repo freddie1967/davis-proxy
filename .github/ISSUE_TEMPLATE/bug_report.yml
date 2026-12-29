@@ -1,0 +1,57 @@
+name: Bug report
+description: Report a proxy, installer, runtime or client compatibility problem
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include your management password/token, credentials, private network details,
+        or live weather databases. Redact sensitive information from diagnostic logs.
+  - type: input
+    id: version
+    attributes:
+      label: Davis Proxy version
+      description: Output of --version, or startup log version.
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Operating system, architecture and package
+      placeholder: "Debian 13 x64, standard JAR, Temurin 21"
+    validations:
+      required: true
+  - type: input
+    id: station
+    attributes:
+      label: Davis model, firmware, connection and logger interval
+      placeholder: "Vantage Pro2, serial USB adapter, 1 minute"
+  - type: input
+    id: clients
+    attributes:
+      label: Weather client(s), version and number connected
+  - type: textarea
+    id: issue
+    attributes:
+      label: What happened?
+      description: Include expected behaviour and relevant time of the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant redacted proxy and client log excerpts
+      render: text
+  - type: checkboxes
+    id: redacted
+    attributes:
+      label: Privacy
+      options:
+        - label: I removed tokens, passwords and other sensitive data from the report.
+          required: true

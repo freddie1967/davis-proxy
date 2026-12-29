@@ -1,0 +1,12 @@
+Davis Weather Proxy
+Copyright (C) 2026 Niall Malpeli-Hosiene
+
+The original Davis Weather Proxy project material is licensed under the
+GNU General Public License, version 3 only (SPDX: GPL-3.0-only).
+See LICENSE for the full terms.
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; see LICENSE for the applicable disclaimer.
+
+Third-party material retains its original copyright and licence notices.
+See THIRD-PARTY-NOTICES.txt and the licence files under licenses/.

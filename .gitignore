@@ -1,0 +1,16 @@
+/target/
+.idea/
+*.iml
+*.log
+
+/archive-cache.bin
+/davis-archive-*.tmp
+
+/web-token
+/proxy.properties.bak
+/.davis-config-*.tmp
+
+/dist/
+/.vscode/
+__pycache__/
+*.pyc

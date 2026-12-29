@@ -1,0 +1,25 @@
+name: Feature or compatibility request
+description: Suggest an improvement or support for another platform or weather application
+title: "[Feature]: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to achieve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Suggested behaviour
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Relevant hardware, firmware, OS and client software
+  - type: textarea
+    id: details
+    attributes:
+      label: Other details
+      description: Please omit credentials, tokens and private data.

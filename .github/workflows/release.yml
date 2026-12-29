@@ -1,0 +1,62 @@
+name: Prepare release
+
+on:
+  push:
+    tags: ['v*']
+
+# No branch or PR can invoke the publishing job.
+permissions:
+  contents: read
+
+concurrency:
+  group: draft-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    with:
+      release_tag: ${{ github.ref_name }}
+    permissions:
+      contents: read
+
+  draft:
+    name: Assemble verified assets and create unpublished draft
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout exact tagged source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Download verified build outputs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: packages-*
+          path: dist/staged
+          merge-multiple: false
+
+      - name: Assemble packages and obtain matching upstream source
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: python scripts/release-tools.py assemble
+
+      - name: Create draft release (never publish automatically)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "A release already exists for $RELEASE_TAG. No assets were replaced."
+            exit 1
+          fi
+          gh release create "$RELEASE_TAG" dist/assets/* \
+            --verify-tag --draft \
+            --title "Davis Proxy ${RELEASE_TAG#v}" \
+            --notes-file dist/release-notes.md

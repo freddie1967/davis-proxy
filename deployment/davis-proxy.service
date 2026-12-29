@@ -1,0 +1,22 @@
+[Unit]
+Description=Davis Vantage Pro2 serial-to-TCP proxy
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=davisproxy
+Group=davisproxy
+SupplementaryGroups=dialout
+WorkingDirectory=/opt/davis-proxy
+StateDirectory=davis-proxy
+StateDirectoryMode=0750
+ExecStart=/usr/bin/java -jar /opt/davis-proxy/davis-proxy.jar /etc/davis-proxy/proxy.properties
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

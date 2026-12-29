@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>uk.co.hosiene.weatherproxy</groupId>
+    <artifactId>davis-proxy</artifactId>
+    <version>0.5.3</version>
+    <name>Davis Weather Proxy</name>
+    <description>Java serial-to-TCP proxy for Davis Vantage weather stations</description>
+    <licenses>
+        <license>
+            <name>GNU General Public License, version 3 only (GPL-3.0-only)</name>
+            <url>https://www.gnu.org/licenses/gpl-3.0.html</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <junit.version>5.11.4</junit.version>
+    </properties>
+    <dependencies>
+        <dependency>
+            <groupId>com.fazecast</groupId>
+            <artifactId>jSerialComm</artifactId>
+            <version>2.11.4</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+    <build>
+        <finalName>${project.artifactId}</finalName>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <!-- One canonical copy of each legal notice, embedded without filtering. -->
+            <resource>
+                <directory>${project.basedir}</directory>
+                <targetPath>META-INF/davis-proxy</targetPath>
+                <filtering>false</filtering>
+                <includes>
+                    <include>LICENSE</include>
+                    <include>COPYRIGHT.txt</include>
+                    <include>THIRD-PARTY-NOTICES.txt</include>
+                    <include>RELEASING.md</include>
+                    <include>CHANGELOG.md</include>
+                    <include>licenses/**</include>
+                </includes>
+            </resource>
+        </resources>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.2</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>3.6.0</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals><goal>shade</goal></goals>
+                        <configuration>
+                            <createDependencyReducedPom>false</createDependencyReducedPom>
+                            <filters>
+                                <filter>
+                                    <artifact>*:*</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/*.SF</exclude>
+                                        <exclude>META-INF/*.RSA</exclude>
+                                        <exclude>META-INF/*.DSA</exclude>
+                                        <exclude>module-info.class</exclude>
+                                    </excludes>
+                                </filter>
+                                <filter>
+                                    <artifact>com.fazecast:jSerialComm</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/MANIFEST.MF</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
+                            <transformers>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <mainClass>uk.co.hosiene.weatherproxy.davis.DavisProxy</mainClass>
+                                    <manifestEntries>
+                                        <Implementation-Version>${project.version}</Implementation-Version>
+                                    </manifestEntries>
+                                </transformer>
+                            </transformers>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+    <!-- Optional, platform-specific application image with a private Java runtime.
+         Run: mvn clean verify -Pbundled-runtime
+         Normal Maven builds remain unchanged. Bound to verify so shade has finished. -->
+    <profiles>
+        <profile>
+            <id>release</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-antrun-plugin</artifactId>
+                        <version>3.1.0</version>
+                        <executions>
+                            <execution>
+                                <id>assemble-release</id>
+                                <phase>verify</phase>
+                                <goals><goal>run</goal></goals>
+                                <configuration>
+                                    <target>
+                                        <delete file="${project.build.directory}/davis-proxy-${project.version}-release.zip"/>
+                                        <delete file="${project.build.directory}/davis-proxy-${project.version}-source.zip"/>
+                                        <zip destfile="${project.build.directory}/davis-proxy-${project.version}-release.zip">
+                                            <zipfileset file="${project.build.directory}/${project.build.finalName}.jar" prefix="davis-proxy"/>
+                                            <zipfileset dir="${project.basedir}" prefix="davis-proxy">
+                                                <include name="proxy.properties"/><include name="README.md"/>
+                                                <include name="RELEASING.md"/><include name="QUICKSTART.md"/>
+                                                <include name="CHANGELOG.md"/><include name="LICENSE"/>
+                                                <include name="COPYRIGHT.txt"/><include name="THIRD-PARTY-NOTICES.txt"/>
+                                                <include name="licenses/**"/><include name="deployment/install.conf"/>
+                                                <include name="deployment/davis-proxy.service"/>
+                                            </zipfileset>
+                                            <zipfileset dir="${project.basedir}" prefix="davis-proxy" filemode="755">
+                                                <include name="deployment/install-linux.sh"/>
+                                            </zipfileset>
+                                        </zip>
+                                        <zip destfile="${project.build.directory}/davis-proxy-${project.version}-source.zip">
+                                            <zipfileset dir="${project.basedir}" prefix="davis-proxy" defaultexcludes="false">
+                                                <include name="pom.xml"/><include name="src/**"/>
+                                                <include name="proxy.properties"/><include name="README.md"/>
+                                                <include name="RELEASING.md"/><include name="QUICKSTART.md"/>
+                                                <include name="CHANGELOG.md"/><include name="LICENSE"/>
+                                                <include name="COPYRIGHT.txt"/><include name="THIRD-PARTY-NOTICES.txt"/>
+                                                <include name="licenses/**"/><include name="deployment/**"/>
+                                                <include name="scripts/*.py"/><include name=".gitignore"/>
+                                                <include name=".github/**"/><include name=".java-version"/>
+                                                <exclude name="**/web-token"/><exclude name="**/archive-cache.bin"/>
+                                            </zipfileset>
+                                        </zip>
+                                    </target>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>bundled-runtime</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-antrun-plugin</artifactId>
+                        <version>3.1.0</version>
+                        <executions>
+                            <execution>
+                                <id>package-with-java-runtime</id>
+                                <phase>verify</phase>
+                                <goals><goal>run</goal></goals>
+                                <configuration>
+                                    <target xmlns:if="ant:if">
+                                        <!-- Stage only the completed shaded JAR, not the entire target tree. -->
+                                        <delete dir="${project.build.directory}/jpackage-input"/>
+                                        <delete dir="${project.build.directory}/distribution"/>
+                                        <mkdir dir="${project.build.directory}/jpackage-input"/>
+                                        <mkdir dir="${project.build.directory}/distribution"/>
+                                        <copy file="${project.build.directory}/${project.build.finalName}.jar"
+                                              todir="${project.build.directory}/jpackage-input"/>
+                                        <condition property="jpackage.executable"
+                                                   value="${java.home}/bin/jpackage.exe"
+                                                   else="${java.home}/bin/jpackage">
+                                            <os family="windows"/>
+                                        </condition>
+                                        <!-- Native Windows console launcher; this is a server application. -->
+                                        <condition property="jpackage.console.arg" value="--win-console" else="">
+                                            <os family="windows"/>
+                                        </condition>
+                                        <exec executable="${jpackage.executable}" failonerror="true">
+                                            <arg value="--type"/>
+                                            <arg value="app-image"/>
+                                            <arg value="--name"/>
+                                            <arg value="DavisProxy"/>
+                                            <arg value="--app-version"/>
+                                            <arg value="${project.version}"/>
+                                            <arg value="--input"/>
+                                            <arg value="${project.build.directory}/jpackage-input"/>
+                                            <arg value="--main-jar"/>
+                                            <arg value="${project.build.finalName}.jar"/>
+                                            <arg value="--main-class"/>
+                                            <arg value="uk.co.hosiene.weatherproxy.davis.DavisProxy"/>
+                                            <arg value="--dest"/>
+                                            <arg value="${project.build.directory}/distribution"/>
+                                            <arg value="--add-modules"/>
+                                            <arg value="java.se,jdk.httpserver,jdk.unsupported"/>
+                                            <arg value="--java-options"/>
+                                            <arg value="--enable-native-access=ALL-UNNAMED"/>
+                                            <arg line="${jpackage.console.arg}"/>
+                                        </exec>
+                                        <copy file="${project.basedir}/proxy.properties"
+                                              todir="${project.build.directory}/distribution"/>
+                                        <copy file="${project.basedir}/README.md"
+                                              todir="${project.build.directory}/distribution"/>
+                                        <!-- Keep all legal information beside the complete image. -->
+                                        <copy todir="${project.build.directory}/distribution">
+                                            <fileset dir="${project.basedir}">
+                                                <include name="LICENSE"/>
+                                                <include name="COPYRIGHT.txt"/>
+                                                <include name="THIRD-PARTY-NOTICES.txt"/>
+                                                <include name="RELEASING.md"/>
+                                                <include name="QUICKSTART.md"/>
+                                                <include name="CHANGELOG.md"/>
+                                                <include name="licenses/**"/>
+                                            </fileset>
+                                        </copy>
+                                        <!-- Record precisely which JDK was used by jpackage.
+                                             The matching complete corresponding source is a separate
+                                             release-publisher responsibility (see RELEASING.md). -->
+                                        <copy file="${java.home}/release"
+                                              tofile="${project.build.directory}/distribution/BUILD-JDK-RELEASE.txt"/>
+                                        <echo file="${project.build.directory}/distribution/BUILD-JDK-INFO.txt"
+                                              encoding="UTF-8">Davis Weather Proxy ${project.version}
+JDK vendor: ${java.vendor}
+Java version: ${java.version}
+Java runtime version: ${java.runtime.version}
+VM name: ${java.vm.name}
+VM version: ${java.vm.version}
+Build OS: ${os.name}
+Architecture: ${os.arch}
+For the exact vendor build, see BUILD-JDK-RELEASE.txt.
+The legal notices in the runtime must be preserved.
+Before distributing, obtain and provide the exact complete corresponding
+source for this JDK build; see RELEASING.md.
+                                        </echo>
+                                        <copy todir="${project.build.directory}/distribution/deployment">
+                                            <fileset dir="${project.basedir}/deployment"/>
+                                        </copy>
+                                        <chmod file="${project.build.directory}/distribution/deployment/install-linux.sh" perm="755" osfamily="unix"/>
+                                        <condition property="bundle.platform" value="windows"><os family="windows"/></condition>
+                                        <condition property="bundle.platform" value="macos"><os family="mac"/></condition>
+                                        <condition property="bundle.platform" value="linux"><os name="Linux"/></condition>
+                                        <property name="bundle.platform" value="unix"/>
+                                        <!-- Friendly architecture names, regardless of JDK spelling. -->
+                                        <condition property="bundle.arch" value="x64">
+                                            <or><equals arg1="${os.arch}" arg2="amd64"/><equals arg1="${os.arch}" arg2="x86_64"/></or>
+                                        </condition>
+                                        <condition property="bundle.arch" value="arm64">
+                                            <or><equals arg1="${os.arch}" arg2="aarch64"/><equals arg1="${os.arch}" arg2="arm64"/></or>
+                                        </condition>
+                                        <property name="bundle.arch" value="${os.arch}"/>
+                                        <condition property="bundle.windows"><os family="windows"/></condition>
+                                        <delete file="${project.build.directory}/davis-proxy-${project.version}-runtime-${bundle.platform}-${bundle.arch}.zip"/>
+                                        <!-- Native zip preserves Unix file modes and symbolic links; Ant zip on Windows. -->
+                                        <exec executable="zip" dir="${project.build.directory}/distribution" failonerror="true" osfamily="unix">
+                                            <arg value="-qry"/><arg value="${project.build.directory}/davis-proxy-${project.version}-runtime-${bundle.platform}-${bundle.arch}.zip"/>
+                                            <arg value="."/>
+                                        </exec>
+                                        <zip destfile="${project.build.directory}/davis-proxy-${project.version}-runtime-${bundle.platform}-${bundle.arch}.zip" if:set="bundle.windows">
+                                            <fileset dir="${project.build.directory}/distribution"/>
+                                        </zip>
+                                    </target>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+</project>

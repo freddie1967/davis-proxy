@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Davis Proxy · Management</title>
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header class="topbar"><div class="brand"><span class="brand-mark">DP</span><div><strong>Davis Proxy</strong><small id="version">Weather station gateway</small></div></div><div id="connection" class="status"><span class="dot"></span><span>Connecting…</span></div></header>
+<main>
+<nav aria-label="Management"><button class="tab selected" data-page="overview" aria-selected="true">Overview</button><button class="tab" data-page="settings" aria-selected="false">Configuration</button><span id="last-update">Waiting for data</span></nav>
+<section id="overview">
+<div class="heading"><div><h1>Station overview</h1><p>Live status of the console, archive and connected weather applications.</p></div><span id="uptime" class="muted"></span></div>
+<div class="metrics">
+<article class="card"><span>Physical console</span><strong id="station">—</strong><small id="serial-port">Serial connection</small></article>
+<article class="card"><span>Connected clients</span><strong id="clients">—</strong><small id="tcp-port">TCP listener</small></article>
+<article class="card"><span>Archive records</span><strong id="archive-count">—</strong><small id="archive-status">Waiting for archive</small></article>
+<article class="card"><span>Latest LOOP1</span><strong id="loop1-age">—</strong><small id="loop2-age">LOOP2: —</small></article>
+</div>
+<div class="layout">
+<article class="card archive"><div class="card-heading"><div><h2>Console logger</h2><p>Physical circular archive · 2,560 slots</p></div><span id="logger-interval" class="chip">—</span></div>
+<div class="ring-area"><div class="ring" id="ring" aria-label="Archive pointer position"><div class="ring-inner"><small>Next record</small><strong id="pointer">—</strong><span>of 2,560</span></div><div class="marker" id="marker" hidden><i></i></div></div><div class="archive-info"><div><span>Cached capacity</span><strong id="capacity-label">—</strong><progress id="capacity" max="2560" value="0"></progress></div><div><span>Oldest cached record</span><strong id="oldest">—</strong></div><div><span>Newest cached record</span><strong id="newest">—</strong></div><div><span>Last verified refresh</span><strong id="refresh">—</strong></div></div></div>
+<p class="hint">The pointer marks the console's next write slot, not cache fullness. Cache timestamps are in console time.</p>
+</article>
+<article class="card"><div class="card-heading"><div><h2>Live activity</h2><p>Packets per polling interval · last 60 seconds</p></div><span class="chip">2 s refresh</span></div><canvas id="activity" width="720" height="246" aria-label="Physical and client packet activity over the last minute"></canvas><div class="legend"><span><i class="legend-physical"></i>Physical packets</span><span><i class="legend-client"></i>Client packets</span></div><div class="activity-label"><span>60 seconds ago</span><span>Now</span></div><p class="hint">Client deliveries may reuse the latest valid packet; these are delivery counts, not unique sensor measurements.</p></article>
+</div>
+<article class="card counters"><h2>Session totals</h2><div class="counter-grid"><div><span>Physical LOOP1</span><strong id="physical1">—</strong></div><div><span>Physical LOOP2</span><strong id="physical2">—</strong></div><div><span>Client LOOP1</span><strong id="sent1">—</strong></div><div><span>Client LOOP2</span><strong id="sent2">—</strong></div><div><span>Client archive transfers</span><strong id="transfers">—</strong></div></div></article>
+</section>
+<section id="settings" hidden>
+<div class="heading"><div><h1>Configuration</h1><p>Settings saved here apply on the next proxy restart. The running service is not interrupted.</p></div><button id="reload" class="secondary">Reload from disk</button></div>
+<div id="config-message" class="notice" role="status">Loading settings…</div>
+<form id="config-form"><div id="fields" class="config-grid"></div><div class="savebar"><p>Saving retains all property values and creates a <code>.bak</code> copy of the original file. Comments and formatting in the new file are normalised.</p><button id="save" type="submit" disabled>Save configuration</button></div></form>
+</section>
+</main>
+<footer>Management is local-only · Davis Proxy <span id="footer-version"></span></footer>
+</body>
+</html>

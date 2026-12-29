@@ -1,0 +1,92 @@
+name: Build and test
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      release_tag:
+        description: Version tag for a release build; empty for ordinary CI
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.platform }}-${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            platform: linux
+            arch: x64
+            java_arch: x64
+          - runner: ubuntu-24.04-arm
+            platform: linux
+            arch: arm64
+            java_arch: aarch64
+          - runner: windows-2025
+            platform: windows
+            arch: x64
+            java_arch: x64
+    steps:
+      - name: Checkout exact revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up pinned Eclipse Temurin OpenJDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version-file: .java-version
+          architecture: ${{ matrix.java_arch }}
+          cache: maven
+
+      - name: Verify release tag and JDK
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: python scripts/release-tools.py check --platform ${{ matrix.platform }} --arch ${{ matrix.arch }}
+
+      - name: Maven build and tests (CI)
+        if: ${{ !inputs.release_tag }}
+        run: mvn -B -ntp clean verify -Prelease
+
+      - name: Maven build, tests and native runtime packaging (release)
+        if: ${{ inputs.release_tag }}
+        run: mvn -B -ntp clean verify -Prelease,bundled-runtime
+
+      - name: Verify and stage standard packages
+        if: ${{ !inputs.release_tag }}
+        run: python scripts/release-tools.py stage --platform ${{ matrix.platform }} --arch ${{ matrix.arch }}
+
+      - name: Verify and stage packages including private runtime
+        if: ${{ inputs.release_tag }}
+        run: python scripts/release-tools.py stage --platform ${{ matrix.platform }} --arch ${{ matrix.arch }} --runtime
+
+      - name: Preserve verified packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: packages-${{ matrix.platform }}-${{ matrix.arch }}
+          path: target/release-assets/*
+          if-no-files-found: error
+          # ZIPs are already compressed.
+          compression-level: 0
+          retention-days: 14
+
+      - name: Preserve JUnit reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: tests-${{ matrix.platform }}-${{ matrix.arch }}
+          path: target/surefire-reports/
+          if-no-files-found: ignore
+          retention-days: 14
