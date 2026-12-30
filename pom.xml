@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>uk.co.hosiene.weatherproxy</groupId>
     <artifactId>davis-proxy</artifactId>
-    <version>0.5.4</version>
+    <version>0.5.5</version>
     <name>Davis Weather Proxy</name>
     <description>Java serial-to-TCP proxy for Davis Vantage weather stations</description>
     <licenses>

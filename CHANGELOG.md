@@ -1,6 +1,15 @@
 # Changelog
 
-## 0.5.3 — first public release candidate
+## 0.5.5
+
+- Corrected the syntax of a Maven command, as the Windows GitHub Actions runner 
+  uses PowerShell, which interprets the unquoted comma differently from the Linux shell.
+
+## 0.5.4
+
+- Minor syntax changes in README.  Removed a version-specific README.
+
+## 0.5.3
 
 - Added GitHub Actions CI and tag-triggered draft release workflows for the
   standalone JAR and Temurin OpenJDK 21 Linux x64, Linux arm64 and Windows
