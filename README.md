@@ -1,6 +1,6 @@
 # Davis Vantage Pro2 TCP proxy (Java)
 
-Version 0.5.3 — a proxy implementation for a physical Davis Vantage Pro2 console
+A proxy implementation for a physical Davis Vantage Pro2 console
 or Envoy with a WeatherLink serial logger. Clients connect as though to a
 Davis TCP/IP logger. Five concurrent clients are permitted by default; a sixth
 is refused and may retry after another disconnects.
@@ -17,9 +17,7 @@ Linux arm64, and Windows x64. The standard JAR requires Java 21 or later.
 MacOS bundles are deferred pending demand. Physical hardware/client
 validation is distinct from the automated package tests; see below.
 
-<!-- Repository owner: use Actions > Build and test > Create status badge,
-     then paste the generated Markdown here. The GitHub repository URL is
-     not assumed by this source archive. -->
+[![Build and test](https://github.com/freddie1967/davis-proxy/actions/workflows/build.yml/badge.svg)](https://github.com/freddie1967/davis-proxy/actions/workflows/build.yml)
 
 ## Architecture
 
@@ -90,7 +88,7 @@ writable location used exclusively for the cache; for the supplied systemd
 unit use `/var/lib/davis-proxy/archive-cache.bin` (see deployment below).
 One cache file per physical station; do not share it among proxy processes.
 
-The worker loads the saved raw records privately, verifies their format,
+The worker loads the saved raw records, verifies their format,
 SHA-256 checksum, serial-port identifier and actual logger interval, and
 then queries the physical logger from the **penultimate** cached timestamp.
 The last cached record must be returned with all 52 bytes unchanged. If so,
@@ -280,7 +278,7 @@ together, on each target OS/architecture:
 
 The bundled ZIP is named
 `davis-proxy-<version>-runtime-<platform>-<architecture>.zip`.
-On Unix this profile also requires the system `zip` utility (with symbolic-link
+On Linux this profile also requires the system `zip` utility (with symbolic-link
 support); use `unzip` to extract it so executable modes and symbolic links
 are retained. On Windows the Ant ZIP task is used instead. Build on the
 target platform with a full OpenJDK JDK; this is not a cross-compiler.
