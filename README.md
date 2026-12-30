@@ -274,7 +274,7 @@ deployed configuration. Never package credentials or the live archive cache.
 To generate the application image, runtime ZIP and ordinary release ZIPs
 together, on each target OS/architecture:
 
-    mvn clean verify -Prelease,bundled-runtime
+    mvn clean verify "-Prelease,bundled-runtime"
 
 The bundled ZIP is named
 `davis-proxy-<version>-runtime-<platform>-<architecture>.zip`.

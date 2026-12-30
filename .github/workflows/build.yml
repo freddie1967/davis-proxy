@@ -62,7 +62,7 @@ jobs:
 
       - name: Maven build, tests and native runtime packaging (release)
         if: ${{ inputs.release_tag }}
-        run: mvn -B -ntp clean verify -Prelease,bundled-runtime
+        run: mvn -B -ntp clean verify "-Prelease,bundled-runtime"
 
       - name: Verify and stage standard packages
         if: ${{ !inputs.release_tag }}

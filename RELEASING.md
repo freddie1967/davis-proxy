@@ -140,7 +140,7 @@ itself redistribute the Maven dependency binary.
 For a private test or public release candidate:
 
 ```sh
-mvn clean verify -Prelease,bundled-runtime
+mvn clean verify "-Prelease,bundled-runtime"
 ```
 
 Use an open-source OpenJDK build (for example the OS distribution's OpenJDK,
